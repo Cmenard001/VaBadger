@@ -56,26 +56,31 @@ Write-Host ""
 Write-Host "Choisissez le mode d'execution:" -ForegroundColor Cyan
 Write-Host "  1 - Aujourd'hui a une heure precise (execution unique)" -ForegroundColor White
 Write-Host "  2 - Tous les jours a une heure precise (execution quotidienne)" -ForegroundColor White
+Write-Host "  3 - Du lundi au vendredi a une heure precise (jours de semaine)" -ForegroundColor White
 Write-Host ""
 
 do {
-    $modeInput = Read-Host "Votre choix (1 ou 2)"
-    if ($modeInput -eq "1" -or $modeInput -eq "2") {
+    $modeInput = Read-Host "Votre choix (1, 2 ou 3)"
+    if ($modeInput -eq "1" -or $modeInput -eq "2" -or $modeInput -eq "3") {
         $modeValide = $true
     }
     else {
-        Write-Host "Erreur: Veuillez choisir 1 ou 2" -ForegroundColor Red
+        Write-Host "Erreur: Veuillez choisir 1, 2 ou 3" -ForegroundColor Red
         $modeValide = $false
     }
 } while (-not $modeValide)
 
 $executionQuotidienne = ($modeInput -eq "2")
+$executionSemaine = ($modeInput -eq "3")
 Write-Host ""
 
 # Demander l'heure d'execution
 do {
     if ($executionQuotidienne) {
         $heureInput = Read-Host "A quelle heure souhaitez-vous executer l'alerte quotidienne? (format HH:MM, ex: 14:30)"
+    }
+    elseif ($executionSemaine) {
+        $heureInput = Read-Host "A quelle heure souhaitez-vous executer l'alerte du lundi au vendredi? (format HH:MM, ex: 14:30)"
     }
     else {
         $heureInput = Read-Host "A quelle heure souhaitez-vous executer l'alerte aujourd'hui? (format HH:MM, ex: 14:30)"
@@ -122,6 +127,10 @@ if ($executionQuotidienne) {
     # Tous les jours a l'heure specifiee
     $trigger = New-ScheduledTaskTrigger -Daily -At $heureInput
 }
+elseif ($executionSemaine) {
+    # Du lundi au vendredi a l'heure specifiee
+    $trigger = New-ScheduledTaskTrigger -Weekly -WeeksInterval 1 -DaysOfWeek Monday, Tuesday, Wednesday, Thursday, Friday -At $heureInput
+}
 else {
     # Aujourd'hui a l'heure specifiee (execution unique)
     $dateExecution = Get-Date -Hour $heure -Minute $minute -Second 0
@@ -165,6 +174,9 @@ try {
         Write-Host "  - Nom de la tache: $taskName" -ForegroundColor White
         if ($executionQuotidienne) {
             Write-Host "  - Frequence: Tous les jours a $heureInput" -ForegroundColor White
+        }
+        elseif ($executionSemaine) {
+            Write-Host "  - Frequence: Du lundi au vendredi a $heureInput" -ForegroundColor White
         }
         else {
             Write-Host "  - Frequence: Aujourd'hui a $heureInput (execution unique)" -ForegroundColor White
