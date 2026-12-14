@@ -45,6 +45,7 @@ Le script de configuration vous guidera à travers les étapes suivantes :
 2. **Choix du mode** :
    - Option 1 : Exécution unique aujourd'hui à une heure précise
    - Option 2 : Exécution quotidienne à une heure fixe
+   - Option 3 : Exécution du lundi au vendredi à une heure fixe (pas d'alerte le week-end)
 3. **Définition de l'heure** : Saisissez l'heure au format HH:MM (ex: 14:30)
 
 Le script créera automatiquement une tâche dans le Planificateur de tâches Windows nommée `VaBadger_DailyAlert`.
@@ -86,7 +87,7 @@ VaBadger/
 - Crée une tâche dans le Planificateur de tâches Windows
 - Gère l'élévation automatique des privilèges
 - Validation des formats d'heure (HH:MM)
-- Support des exécutions uniques et quotidiennes
+- Support des exécutions uniques, quotidiennes et en semaine (lundi-vendredi)
 - Double vérification de la création de la tâche
 
 ### cleanup.ps1
